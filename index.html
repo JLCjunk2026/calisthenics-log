@@ -255,7 +255,9 @@ dialog {
   padding: 20px;
 }
 dialog::backdrop { background: #0a0a0be2; backdrop-filter: blur(4px); }
-dialog video { display: block; background: #0e0e10; width: 100%; max-height: 58dvh; aspect-ratio: 16/9; border-radius: 12px; margin-top: 12px; }
+dialog video, dialog iframe { display: block; background: #0e0e10; width: 100%; max-height: 58dvh; aspect-ratio: 16/9; border: 0; border-radius: 12px; margin-top: 12px; }
+.video-library { max-width: 800px; }
+.video-library .list > li { padding: 8px 0; }
 dialog a { color: var(--accent); }
 .video-credit { font-size: .9rem; color: var(--muted); }
 [hidden] { display: none !important; }
@@ -290,7 +292,7 @@ dialog a { color: var(--accent); }
   .brand { gap: 7px; font-size: .81rem; }
   .brand-mark { flex-basis: 24px; height: 24px; border-radius: 7px; }
   nav { padding: 3px; gap: 1px; }
-  nav button { padding: 6px 7px; font-size: .75rem; }
+  nav button { padding: 6px 3px; font-size: .73rem; }
   .metrics > span { font-size: .75rem; padding: 4px 8px; }
   .cards { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .week-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
@@ -314,6 +316,7 @@ dialog a { color: var(--accent); }
     <span class="brand"><span class="brand-mark" aria-hidden="true"></span>Calisthenics Log</span>
     <nav aria-label="Views">
       <button id="workoutTab" aria-pressed="true">Workout</button>
+      <button id="videosTab" aria-pressed="false">Videos</button>
       <button id="scheduleTab" aria-pressed="false">Schedule</button>
       <button id="progressTab" aria-pressed="false">Progress</button>
       <button id="historyTab" aria-pressed="false">History</button>
@@ -332,6 +335,11 @@ dialog a { color: var(--accent); }
       </div>
       <section class="panel"><h2>Workout plan</h2><div id="plan"></div></section>
     </div>
+  </section>
+  <section id="videosView" class="panel view video-library" hidden>
+    <h2>Exercise videos</h2>
+    <p id="videoCount" class="muted"></p>
+    <div id="videoLibrary"></div>
   </section>
   <section id="scheduleView" class="panel view" hidden>
     <h2>Weekly schedule</h2>
@@ -773,13 +781,14 @@ dialog a { color: var(--accent); }
     ]
   },
   "High-Elevated Hamstring Curl": {
-    "tip": "Press your shoulders into the floor and draw your heels toward you. Keep your hips lifted as you straighten your legs.",
-    "url": "https://www.simple-calisthenics.com/exercises/ringHamstringCurlProgressions",
-    "clip": "373658ba-57ac-44bd-98c6-a9d05eac4797",
+    "tip": "For your high-elevated variation, set the rings around hip height. Press your shoulders into the floor and draw your heels toward you, then straighten your legs slowly.",
+    "url": "https://www.youtube.com/watch?v=O47kTWmU0So",
+    "youtube": "O47kTWmU0So",
+    "tipSource": "https://www.simple-calisthenics.com/exercises/ringHamstringCurlProgressions",
     "muscles": [
       "hamstrings"
     ],
-    "note": "Related variation · Medium-Elevated Hamstring Curl"
+    "note": "Feet-elevated curl demo by Akuna Tec. Use rings at hip height for your variation."
   },
   "Incline Ring Push Ups": {
     "tip": "Brace from shoulders to heels. Lower your chest between the rings while keeping your elbows close, then press the rings away.",
@@ -947,7 +956,8 @@ dialog a { color: var(--accent); }
   "Wrist Rotations (banded)": {
     "tip": "Keep your elbow tucked and turn your palm slowly. Let the forearm rotate while your shoulder stays quiet.",
     "url": "https://www.youtube.com/watch?v=P3IDaNqYZnY",
-    "note": "Related example · Banded forearm rotation"
+    "youtube": "P3IDaNqYZnY",
+    "note": "Banded forearm rotation demo by Physio REHAB."
   },
   "Banded Sumo Squat": {
     "tip": "Keep pressure across the whole foot and let your knees track with your toes as you sit down between your hips.",
@@ -983,7 +993,8 @@ const $ = id => document.getElementById(id);
 const storageKey = "calisthenics-log-v1";
 const defaultWorkoutDays = [1,2,4,5,6];
 const minimumWorkoutDays = 4;
-const views = {workout:"workout",schedule:"scheduleView",progress:"progressView",history:"history"};
+const views = {workout:"workout",videos:"videosView",schedule:"scheduleView",progress:"progressView",history:"history"};
+const sections = {0:"Warm-up",3:"Handstand & balance",5:"Lower-body warm-up",6:"Lower-body strength",10:"Upper-body strength",12:"Core & compression",15:"Mobility supersets"};
 const muscleNames = {
   shoulders:"Shoulders", chest:"Chest", back:"Back", arms:"Upper arms",
   forearms:"Forearms", core:"Core", quads:"Quads", hamstrings:"Hamstrings",
@@ -1078,7 +1089,16 @@ async function openDemo(name) {
   $("demoSource").textContent = example.clip ? "Open original demo ↗" : "Watch example on YouTube ↗";
   $("demoStatus").textContent = example.clip ? "Loading video…" : "";
   dialog.showModal();
-  if (!example.clip) return;
+  if (example.youtube) {
+    const player = element("iframe");
+    player.title = name + " demonstration";
+    player.referrerPolicy = "strict-origin-when-cross-origin";
+    player.allow = "encrypted-media; fullscreen; picture-in-picture";
+    player.allowFullscreen = true;
+    player.src = "https://www.youtube-nocookie.com/embed/" + example.youtube + "?playsinline=1";
+    $("demoPlayer").append(player);
+    return;
+  }
   const video = element("video");
   video.controls = true;
   video.playsInline = true;
@@ -1113,9 +1133,9 @@ async function openDemo(name) {
 }
 
 function demoButton(name) {
-  const control = button("Form & video",() => openDemo(name));
+  const control = button("▶ Watch demo",() => openDemo(name));
   control.className = "video-button";
-  control.setAttribute("aria-label","Form and video for " + name);
+  control.setAttribute("aria-label","Watch " + name + " demo");
   return control;
 }
 
@@ -1140,7 +1160,6 @@ function exerciseRow(exercise) {
 }
 
 function renderPlan() {
-  const sections = {0:"Warm-up",3:"Handstand & balance",5:"Lower-body warm-up",6:"Lower-body strength",10:"Upper-body strength",12:"Core & compression",15:"Mobility supersets"};
   let list;
   for (const [index,block] of routine.blocks.entries()) {
     if (sections[index]) {
@@ -1170,6 +1189,25 @@ function renderPlan() {
     }
     list.append(item);
   }
+}
+
+function renderVideoLibrary() {
+  let list;
+  let count = 0;
+  const library = $("videoLibrary");
+  for (const [index,block] of routine.blocks.entries()) {
+    if (sections[index]) {
+      list = element("ul",undefined,"list");
+      library.append(element("h3",sections[index],"stage"),list);
+    }
+    for (const movement of block.steps || block.exercises || [block]) {
+      const item = element("li",undefined,"exercise");
+      item.append(element("strong",movement.name),demoButton(movement.name));
+      list.append(item);
+      count++;
+    }
+  }
+  $("videoCount").textContent = count + " demonstrations with coaching cues.";
 }
 
 let showingCompletion = false;
@@ -1635,6 +1673,7 @@ $("demo").addEventListener("close",()=>{
   $("demoPlayer").replaceChildren();
 });
 renderPlan();
+renderVideoLibrary();
 renderSession();
 tick();
 setInterval(tick,250);
