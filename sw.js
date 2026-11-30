@@ -1,10 +1,10 @@
 const prefix = "calisthenics-log:" + self.registration.scope + ":";
-const cacheName = prefix + "2026-11-30-1";
+const cacheName = prefix + "2026-11-30-2";
 const app = new URL("./", self.registration.scope);
 const shell = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(shell)));
+  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(shell)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", event => {
