@@ -1,5 +1,5 @@
 const prefix = "calisthenics-log:" + self.registration.scope + ":";
-const cacheName = prefix + "2026-11-30-3";
+const cacheName = prefix + "2026-11-30-4";
 const app = new URL("./", self.registration.scope);
 const shell = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
