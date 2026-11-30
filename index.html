@@ -821,6 +821,7 @@ dialog a { color: var(--accent); }
     ]
   },
   "Pike Compression Progressions": {
+    "clipHost": "vz-0b1377dc-5ed.b-cdn.net",
     "tip": "Lift your legs without rocking backward. Use a smaller lift or the bent-knee version if you need momentum.",
     "url": "https://www.simple-calisthenics.com/exercises/pikeCompressionProgressions",
     "clip": "82b4fa56-ca7b-416d-92c8-bcf8138ee1dc",
@@ -838,6 +839,7 @@ dialog a { color: var(--accent); }
     ]
   },
   "Deep Squat Stretches": {
+    "clipHost": "vz-0b1377dc-5ed.b-cdn.net",
     "tip": "Settle into a depth where you can keep your heels down and breathe steadily. Use a support if balance limits you.",
     "url": "https://www.simple-calisthenics.com/exercises/deepSquatStretches",
     "clip": "b3fad9b0-45d9-43ff-a337-8e5186bfc218",
@@ -848,6 +850,7 @@ dialog a { color: var(--accent); }
     ]
   },
   "Jefferson Curl Progressions": {
+    "clipHost": "vz-0b1377dc-5ed.b-cdn.net",
     "tip": "Start with body weight and curl down slowly, one part of your back at a time. Keep the range you can reverse under control.",
     "url": "https://www.simple-calisthenics.com/de/exercises/jeffersonCurlProgressions",
     "clip": "dea6d2dc-b438-4753-bf04-9d9aedd3bf87",
@@ -857,6 +860,7 @@ dialog a { color: var(--accent); }
     ]
   },
   "Pancake Good Morning Progressions": {
+    "clipHost": "vz-0b1377dc-5ed.b-cdn.net",
     "tip": "Tip your pelvis forward and hinge at the hips. Elevate your seat or bend your knees slightly if you lose the hinge.",
     "url": "https://www.simple-calisthenics.com/exercises/pancakeGoodMorningProgressions",
     "clip": "9dd67605-7e79-4399-9b34-69c44d7c95c0",
@@ -867,6 +871,7 @@ dialog a { color: var(--accent); }
     ]
   },
   "Reverse Nordic Stretches": {
+    "clipHost": "vz-0b1377dc-5ed.b-cdn.net",
     "tip": "Keep your hips open and lean back only as far as you can breathe steadily and return smoothly.",
     "url": "https://www.simple-calisthenics.com/exercises/reverseNordicStretches",
     "clip": "22f4b670-78fb-4c63-bc45-3cd4007bef85",
@@ -1105,7 +1110,8 @@ async function openDemo(name) {
   video.muted = true;
   video.loop = true;
   $("demoPlayer").append(video);
-  const src = "https://vz-3ab23bb7-884.b-cdn.net/" + example.clip + "/playlist.m3u8";
+  const streamHost = example.clipHost || "vz-3ab23bb7-884.b-cdn.net";
+  const src = "https://" + streamHost + "/" + example.clip + "/playlist.m3u8";
   const loadingFailed = () => {
     if (video.isConnected) $("demoStatus").textContent = "Video unavailable here. Use the source link to watch.";
   };
